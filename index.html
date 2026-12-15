@@ -35,6 +35,12 @@ body{font:400 var(--tx)/1.65 Heebo,system-ui,sans-serif;color:var(--ink);backgro
 .txt{display:flex;flex-direction:column;align-items:center}
 .media{position:absolute;inset:0;z-index:-1;background:#000}
 .media video{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+.media .x{display:none}
+/* מסך רחב: הסרטון צולם לאורך, אז במקום להגדיל ולחתוך אותו, מציגים אותו 2–3 פעמים זה לצד זה, כל עמודה ברגע אחר של המסיבה. חד, לא מוגדל ולא מטושטש.
+   מספר העמודות לפי רוחב המסך, כך שכל עמודה קרובה ככל האפשר לפרופורציה של הסרטון (9:16) */
+@media (min-aspect-ratio:4/5){.media{display:grid;grid-template-rows:100%;grid-template-columns:repeat(2,1fr)}.media .x2{display:block}}
+@media (min-aspect-ratio:11/8){.media{grid-template-columns:repeat(3,1fr)}.media .x3{display:block}}
+@media (min-aspect-ratio:39/20){.media{grid-template-columns:repeat(4,1fr)}.media .x4{display:block}}
 
 /* בטלפון: כהה למעלה בשביל הטקסט, פתוח למטה כדי שרואים את אלון מגבו מול הקהל */
 .media::after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(95% 50% at 50% 44%,rgba(0,0,0,.6),rgba(0,0,0,.12) 78%),linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 78%,rgba(0,0,0,.8) 100%)}
@@ -63,7 +69,6 @@ h1 small{display:block;font-size:.5em;line-height:1.2;color:var(--mute);margin-t
 /* מחשב: אותו רקע מקצה לקצה, והטקסט באמצע */
 @media (min-width:761px){
  .hero{padding:var(--s6) var(--s5) 128px}
- .media video{object-position:50% 42%}
  .media::after{background:radial-gradient(60% 55% at 50% 46%,rgba(0,0,0,.62),rgba(0,0,0,.18) 80%),linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 75%,rgba(0,0,0,.85) 100%)}
  h1{max-width:16ch}
  .lead{max-width:36ch}
@@ -75,7 +80,7 @@ h1 small{display:block;font-size:.5em;line-height:1.2;color:var(--mute);margin-t
 </head>
 <body>
 <header class="hero">
-  <div class="media"><video id="bg" muted loop playsinline preload="auto" poster="v/poster.jpg" data-src="v/loop.mp4" aria-label="אלון מאחורי העמדה בהאנגר 17, יד באוויר מול רחבה מלאה"></video></div>
+  <div class="media"><video class="x x2" muted loop playsinline preload="none" aria-hidden="true"></video><video class="x x3" muted loop playsinline preload="none" aria-hidden="true"></video><video class="x x4" muted loop playsinline preload="none" aria-hidden="true"></video><video id="bg" muted loop playsinline preload="auto" poster="v/poster.jpg" data-src="v/loop.mp4" aria-label="אלון מאחורי העמדה בהאנגר 17, יד באוויר מול רחבה מלאה"></video></div>
   <div class="brand">ALON <b>LEV</b></div>
   <div class="txt">
     <h1>הדי-ג׳יי שירים לכם את <span class="k">האירוע <i class="bolt" aria-hidden="true"></i></span><small>בר מצווה, יום הולדת, חינה ומסיבה</small></h1>
@@ -100,7 +105,14 @@ h1 small{display:block;font-size:.5em;line-height:1.2;color:var(--mute);margin-t
 (function(){var v=document.getElementById('bg');if(!v)return;
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 v.src=v.dataset.src;v.autoplay=true;var p=v.play();if(p&&p.catch)p.catch(function(){});
-})();
+/* העמודות הנוספות: נטענות רק במסך רחב, וכל אחת מתחילה ברגע אחר בסרטון */
+var xs=document.querySelectorAll('.media .x'),D=10.9;
+function go(){var on=[].filter.call(xs,function(x){return getComputedStyle(x).display!=='none';}),n=on.length+1;
+ xs.forEach(function(x){if(on.indexOf(x)<0)x.pause();});
+ on.forEach(function(x,i){
+  if(!x.src){x.src=v.dataset.src;x.addEventListener('loadedmetadata',function(){x.currentTime=((v.currentTime||0)+D*(i+1)/n)%D;},{once:true});}
+  var q=x.play();if(q&&q.catch)q.catch(function(){});});}
+go();addEventListener('resize',go);})();
 </script>
 </body>
 </html>
